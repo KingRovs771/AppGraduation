@@ -1,0 +1,112 @@
+{{template "base" .}}
+
+{{define "title"}}Login Administrator - Portal TKA GRADA{{end}}
+
+{{define "content"}}
+<div class="flex-grow flex justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
+    
+    <div class="max-w-md w-full glass-panel glass-panel-glow-purple p-8 sm:p-10 relative overflow-hidden fade-in-up">
+        
+        <!-- Ambient light top inside the card -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent via-accent-purple/50 to-transparent blur-xs"></div>
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-extrabold text-white tracking-wide">
+                Admin Portal
+            </h2>
+            <p class="mt-2 text-xs font-light text-gray-400">
+                Masuk ke panel administrasi sistem pengumuman & validasi
+            </p>
+        </div>
+
+        <!-- Alert Error Message -->
+        {{if .Error}}
+            <div class="mb-5 p-4 rounded-xl bg-accent-rose/10 border border-accent-rose/30 text-accent-rose text-sm font-semibold flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>{{.Error}}</span>
+            </div>
+        {{end}}
+
+        <!-- Form Login -->
+        <form class="space-y-6" action="/admin/login" method="POST">
+            
+            <!-- Email Input -->
+            <div>
+                <label for="email" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">
+                    Alamat Email
+                </label>
+                <div class="relative">
+                    <input id="email" name="email" type="email" autocomplete="email" required 
+                           class="frosted-input w-full px-4 py-3 text-sm focus:ring-2 focus:ring-accent-purple" 
+                           placeholder="admin@sekolah.sch.id" value="{{.Email}}">
+                </div>
+            </div>
+
+            <!-- Password Input -->
+            <div>
+                <label for="password" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">
+                    Kata Sandi
+                </label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required 
+                       class="frosted-input w-full px-4 py-3 text-sm focus:ring-2 focus:ring-accent-purple" 
+                       placeholder="••••••••••••">
+            </div>
+
+            <!-- Captcha Input Container -->
+            <div>
+                <label for="captcha_input" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">
+                    Visual Captcha
+                </label>
+                
+                <!-- Dynamic Captcha Box loaded with HTMX support -->
+                <div id="captcha-container" class="flex items-center space-x-3 mt-1">
+                    <img src="/captcha?id={{.CaptchaID}}" alt="Captcha" class="rounded-lg border border-purple-500/20 bg-black/40 h-12 shadow-inner" id="captcha-img" />
+                    <button type="button" 
+                            hx-get="/admin/captcha/reload" 
+                            hx-target="#captcha-container" 
+                            hx-swap="outerHTML" 
+                            class="p-2.5 rounded-lg border border-white/10 hover:border-purple-500/50 bg-white/5 hover:bg-purple-500/10 text-purple-300 hover:text-white transition duration-200" 
+                            title="Muat Ulang Captcha">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3-3 3 3m-3-3v12" />
+                        </svg>
+                    </button>
+                    <!-- Captcha Hidden ID -->
+                    <input type="hidden" name="captcha_id" value="{{.CaptchaID}}" />
+                </div>
+                
+                <!-- Captcha Value Text Input -->
+                <input id="captcha_input" name="captcha_val" type="text" required 
+                       class="frosted-input w-full px-4 py-3 text-sm mt-3 focus:ring-2 focus:ring-accent-purple font-mono tracking-widest text-center" 
+                       placeholder="Masukkan Kode Captcha di atas">
+            </div>
+
+            <!-- Submit Button -->
+            <div>
+                <button type="submit" class="btn-neon-purple w-full py-3.5 flex items-center justify-center space-x-2 text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span>Masuk sebagai Admin</span>
+                </button>
+            </div>
+            
+        </form>
+
+        <!-- Back Link -->
+        <div class="mt-6 text-center">
+            <a href="/" class="text-xs text-gray-400 hover:text-accent-purple transition duration-200 flex items-center justify-center space-x-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>Kembali ke Beranda</span>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+{{end}}

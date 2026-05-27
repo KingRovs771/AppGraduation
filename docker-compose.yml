@@ -1,0 +1,46 @@
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: announce_tka_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: secretpassword123
+      MYSQL_DATABASE: announce_tka_gra
+    ports:
+      - "3306:3306"
+    volumes:
+      # Mount schema.sql so it runs automatically on startup
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      # Persist MySQL data
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-psecretpassword123"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: announce_tka_app
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_USER=root
+      - DB_PASS=secretpassword123
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=announce_tka_gra
+      - PORT=8080
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Mount uploads directory to persist admin Twibbons and uploaded items
+      - ./static/uploads:/app/static/uploads
+
+volumes:
+  mysql_data:

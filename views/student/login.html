@@ -1,0 +1,88 @@
+{{template "base" .}}
+
+{{define "title"}}Login Siswa - Portal TKA GRADA{{end}}
+
+{{define "content"}}
+<div class="flex-grow flex justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Dynamic glow depending on target parameter (violet for verify, cyan for announce) -->
+    {{$isVerify := eq .Target "verify"}}
+    <div class="max-w-md w-full glass-panel {{if $isVerify}}glass-panel-glow-purple{{else}}glass-panel-glow-cyan{{end}} p-8 sm:p-10 relative overflow-hidden fade-in-up">
+        
+        <!-- Decorative Ambient Top Line -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent {{if $isVerify}}via-accent-purple/50{{else}}via-accent-cyan/50{{end}} to-transparent blur-xs"></div>
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{if $isVerify}}bg-accent-purple/10 text-purple-300 border border-accent-purple/20{{else}}bg-accent-cyan/10 text-cyan-300 border border-accent-cyan/20{{end}} mb-3">
+                {{if $isVerify}}Validasi & Verifikasi{{else}}Pengumuman Kelulusan{{end}}
+            </span>
+            <h2 class="text-3xl font-extrabold text-white tracking-wide">
+                Portal Siswa
+            </h2>
+            <p class="mt-2 text-xs font-light text-gray-400">
+                Silakan masuk menggunakan kredensial NISN & NIS (atau Password) Anda
+            </p>
+        </div>
+
+        <!-- Alert Error Message -->
+        {{if .Error}}
+            <div class="mb-5 p-4 rounded-xl bg-accent-rose/10 border border-accent-rose/30 text-accent-rose text-sm font-semibold flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>{{.Error}}</span>
+            </div>
+        {{end}}
+
+        <!-- Form Login -->
+        <form class="space-y-6" action="/student/login" method="POST">
+            <!-- Hidden inputs -->
+            <input type="hidden" name="target" value="{{.Target}}" />
+
+            <!-- NISN Input -->
+            <div>
+                <label for="nisn" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">
+                    Nomor Induk Siswa Nasional (NISN)
+                </label>
+                <input id="nisn" name="nisn" type="text" pattern="[0-9]*" inputmode="numeric" required 
+                       class="frosted-input w-full px-4 py-3 text-sm focus:ring-2 {{if $isVerify}}focus:ring-accent-purple{{else}}focus:ring-accent-cyan{{end}} font-mono text-center tracking-widest" 
+                       placeholder="Masukkan 10 digit NISN" value="{{.NISN}}">
+            </div>
+
+            <!-- Password Input -->
+            <div>
+                <label for="password" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">
+                    NIS / Password
+                </label>
+                <input id="password" name="password" type="password" required 
+                       class="frosted-input w-full px-4 py-3 text-sm focus:ring-2 {{if $isVerify}}focus:ring-accent-purple{{else}}focus:ring-accent-cyan{{end}} font-mono text-center tracking-widest" 
+                       placeholder="Masukkan NIS atau Password Anda">
+            </div>
+
+            <!-- Submit Button -->
+            <div>
+                <button type="submit" class="w-full py-3.5 {{if $isVerify}}btn-neon-purple{{else}}btn-neon-cyan{{end}} flex items-center justify-center space-x-2 text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Masuk ke Akun Saya</span>
+                </button>
+            </div>
+            
+        </form>
+
+        <!-- Back Link -->
+        <div class="mt-6 text-center">
+            <a href="/" class="text-xs text-gray-400 hover:text-white transition duration-200 flex items-center justify-center space-x-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>Kembali ke Beranda</span>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+{{end}}

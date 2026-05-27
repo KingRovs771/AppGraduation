@@ -1,0 +1,89 @@
+{{template "base" .}}
+
+{{define "title"}}Portal Siswa - Validasi, Verifikasi & Kelulusan{{end}}
+
+{{define "content"}}
+<div class="flex-grow flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8 relative">
+    
+    <!-- Hero Text Header -->
+    <div class="text-center max-w-2xl mb-12 fade-in-up">
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-400">
+            Sistem Layanan Siswa <span class="bg-clip-text text-transparent bg-gradient-to-r from-accent-purple to-accent-cyan">TKA GRADA</span>
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-gray-400 font-medium">
+            Lakukan validasi data TKA Anda secara mandiri atau cek pengumuman resmi kelulusan di portal terintegrasi ini.
+        </p>
+    </div>
+
+    <!-- Main Navigation Action Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full px-4 fade-in-up" style="animation-delay: 0.15s;">
+        
+        <!-- Card 1: Verification and Validation -->
+        <div class="glass-panel glass-panel-glow-purple p-8 flex flex-col justify-between h-80 relative overflow-hidden group">
+            <!-- Decorative Subtle Pattern background -->
+            <div class="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-accent-purple/5 group-hover:bg-accent-purple/10 transition duration-500 blur-2xl"></div>
+            
+            <div>
+                <!-- Icon -->
+                <div class="h-14 w-14 rounded-2xl bg-accent-purple/10 border border-accent-purple/20 flex items-center justify-center text-accent-purple group-hover:scale-110 transition duration-300 shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <!-- Title & Text -->
+                <h3 class="mt-6 text-2xl font-bold text-white tracking-wide">
+                    Validasi & Verifikasi TKA
+                </h3>
+                <p class="mt-3 text-sm text-gray-400 leading-relaxed font-light">
+                    Masuk menggunakan NISN dan NIS Anda untuk memverifikasi kecocokan biodata diri serta nilai TKA sebelum dicetak secara resmi.
+                </p>
+            </div>
+            
+            <!-- Button -->
+            <a href="/student/login?target=verify" class="btn-neon-purple mt-6 w-full py-3.5 text-center flex items-center justify-center space-x-2 text-sm">
+                <span>Mulai Verifikasi Data</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:translate-x-1 transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+            </a>
+        </div>
+
+        <!-- Card 2: Graduation Announcement -->
+        <div class="glass-panel glass-panel-glow-cyan p-8 flex flex-col justify-between h-80 relative overflow-hidden group">
+            <!-- Decorative Subtle Pattern background -->
+            <div class="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-accent-cyan/5 group-hover:bg-accent-cyan/10 transition duration-500 blur-2xl"></div>
+            
+            <div>
+                <!-- Icon -->
+                <div class="h-14 w-14 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center text-accent-cyan group-hover:scale-110 transition duration-300 shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <!-- Title & Text -->
+                <h3 class="mt-6 text-2xl font-bold text-white tracking-wide">
+                    Pengumuman Kelulusan
+                </h3>
+                <p class="mt-3 text-sm text-gray-400 leading-relaxed font-light">
+                    Gerbang pengumuman kelulusan siswa. Cek status kelulusan Anda dan unduh twibbon kelulusan resmi Anda sebagai kenang-kenangan.
+                </p>
+            </div>
+            
+            <!-- Button -->
+            <a href="/student/announce" class="btn-neon-cyan mt-6 w-full py-3.5 text-center flex items-center justify-center space-x-2 text-sm">
+                <span>Cek Hasil Kelulusan</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:translate-x-1 transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Quick Info Footer -->
+    <div class="mt-12 text-center text-xs text-gray-500 font-medium fade-in-up" style="animation-delay: 0.3s;">
+        Total Layanan Siswa Aktif: 240 Terdaftar
+    </div>
+
+</div>
+{{end}}

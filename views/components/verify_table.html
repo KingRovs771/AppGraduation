@@ -1,0 +1,111 @@
+{{define "verify_table.html"}}
+<table class="w-full text-left border-collapse custom-table text-sm">
+    <thead>
+        <tr class="text-xs font-bold text-gray-400 uppercase tracking-wider">
+            <th class="py-3 px-4">No</th>
+            <th class="py-3 px-4">NISN</th>
+            <th class="py-3 px-4">Nama Peserta</th>
+            <th class="py-3 px-4 text-center">Jenis Kelamin<br><span class="text-[9px] normal-case font-normal text-gray-500">(L/P)</span></th>
+            <th class="py-3 px-4">Tempat Lahir</th>
+            <th class="py-3 px-4">Tanggal Lahir<br><span class="text-[9px] normal-case font-normal text-gray-500">(DD-MM-YYYY)</span></th>
+            <th class="py-3 px-4">NIS</th>
+            <th class="py-3 px-4 text-center">Nilai<br><span class="text-[9px] normal-case font-normal text-gray-500">Literasi</span></th>
+            <th class="py-3 px-4 text-center">Nilai<br><span class="text-[9px] normal-case font-normal text-gray-500">Numerasi</span></th>
+            <th class="py-3 px-4">Status Mandiri</th>
+            <th class="py-3 px-4 text-center">Tgl. Verifikasi</th>
+            <th class="py-3 px-4 text-center">Sertifikat TKA</th>
+            <th class="py-3 px-4 text-right">Aksi Operator</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{if .Students}}
+            {{range $index, $s := .Students}}
+                <tr class="hover:bg-white/1 transition duration-150">
+                    <td class="py-3.5 px-4 font-mono text-gray-500">{{add $index 1}}</td>
+                    <td class="py-3.5 px-4 font-mono text-gray-300">{{$s.NISN}}</td>
+                    <td class="py-3.5 px-4 font-semibold text-white tracking-wide">{{$s.Name}}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        {{if eq $s.Gender "P"}}
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-bold bg-pink-500/10 text-pink-400 border border-pink-500/20">P</span>
+                        {{else}}
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20">L</span>
+                        {{end}}
+                    </td>
+                    <td class="py-3.5 px-4 text-gray-300">{{$s.BirthPlace}}</td>
+                    <td class="py-3.5 px-4 font-mono text-gray-300 whitespace-nowrap">{{$s.BirthDate.Format "02-01-2006"}}</td>
+                    <td class="py-3.5 px-4 font-mono text-gray-300">{{$s.NIS}}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="font-mono text-sm {{if $s.ScoreLiterasi}}text-white font-semibold{{else}}text-gray-600{{end}}">{{formatScore $s.ScoreLiterasi}}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="font-mono text-sm {{if $s.ScoreNumerasi}}text-white font-semibold{{else}}text-gray-600{{end}}">{{formatScore $s.ScoreNumerasi}}</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        {{if $s.IsVerified}}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                TERVALIDASI
+                            </span>
+                        {{else}}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                                BELUM VALIDASI
+                            </span>
+                        {{end}}
+                    </td>
+                    <td class="py-3.5 px-4 text-center font-mono text-xs text-gray-400">
+                        {{if $s.IsVerified}}
+                            {{formatTime $s.VerifiedAt}}
+                        {{else}}
+                            -
+                        {{end}}
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        {{if $s.CertificateLink}}
+                            <a href="{{$s.CertificateLink}}" target="_blank"
+                               title="Buka Sertifikat TKA — {{$s.Name}}"
+                               class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/30 hover:border-accent-cyan text-cyan-300 transition duration-150 shadow-sm shadow-accent-cyan/5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                </svg>
+                                PDF
+                            </a>
+                        {{else}}
+                            <span class="text-xs text-gray-600 font-light">—</span>
+                        {{end}}
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <div class="flex flex-col items-end gap-1.5">
+                            {{if $s.IsVerified}}
+                                <!-- Reset verification status via HTMX -->
+                                <button type="button" 
+                                        hx-post="/admin/students/verify/reset"
+                                        hx-vals='{"student_id": {{$s.ID}}}'
+                                        hx-target="#student-verify-list"
+                                        hx-confirm="Reset status verifikasi siswa {{$s.Name}}? Siswa harus masuk dan melakukan verifikasi ulang biodatanya."
+                                        class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-rose-400 rounded-lg transition duration-150 whitespace-nowrap">
+                                    Reset Verifikasi
+                                </button>
+                            {{else}}
+                                <span class="text-[11px] text-gray-600 font-light mb-1">Menunggu siswa</span>
+                            {{end}}
+                            <button type="button"
+                                    hx-post="/admin/students/reset-password"
+                                    hx-vals='{"student_id": {{$s.ID}}}'
+                                    hx-swap="none"
+                                    hx-confirm="Reset password siswa {{$s.Name}} ke default (sukowati162*)?"
+                                    class="px-2.5 py-1 text-[11px] font-semibold bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-400 rounded-lg transition duration-150 whitespace-nowrap">
+                                Reset Password
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            {{end}}
+        {{else}}
+            <tr>
+                <td colspan="13" class="py-8 text-center text-xs text-gray-500 font-semibold uppercase tracking-wider">
+                    Tidak ada data siswa ditemukan
+                </td>
+            </tr>
+        {{end}}
+    </tbody>
+</table>
+{{end}}

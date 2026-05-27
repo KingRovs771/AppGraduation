@@ -1,0 +1,277 @@
+{{template "base" .}}
+
+{{define "title"}}Validasi & Verifikasi Biodata Siswa - TKA GRADA{{end}}
+
+{{define "content"}}
+<div class="flex-grow flex justify-center items-center py-10 px-4 sm:px-6 lg:px-8"
+     x-data="{
+        showModal: false,
+        isVerifying: false,
+        isVerifySuccess: false,
+        showForcePassModal: {{.Student.IsFirstLogin}},
+        openModal() {
+            this.showModal = true;
+            this.isVerifying = false;
+            this.isVerifySuccess = false;
+        },
+        onVerifySuccess() {
+            this.isVerifying = false;
+            this.isVerifySuccess = true;
+            setTimeout(() => { this.showModal = false; }, 1500);
+        }
+     }"
+     @password-changed.window="showForcePassModal = false">
+    
+    <div class="max-w-3xl w-full glass-panel glass-panel-glow-purple p-6 sm:p-8 relative overflow-hidden fade-in-up">
+        
+        <!-- Top neon glowing line -->
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-accent-purple to-accent-cyan shadow-lg"></div>
+
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-white/5 pb-6 mb-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-wide">
+                    Validasi Biodata Mandiri
+                </h2>
+                <p class="text-xs text-gray-400 mt-1 font-light">
+                    Silakan periksa detail data Anda di bawah ini dengan seksama.
+                </p>
+            </div>
+            
+            <!-- HTMX-swappable status badge -->
+            <div id="status-badge" class="mt-3 sm:mt-0">
+                {{if .Student.IsVerified}}
+                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold bg-accent-emerald/10 text-emerald-300 border border-accent-emerald/30 shadow-sm shadow-accent-emerald/10">
+                        <svg class="w-4 h-4 mr-1.5 text-accent-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        TERVERIFIKASI
+                    </span>
+                {{else}}
+                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold bg-accent-rose/10 text-rose-300 border border-accent-rose/30 shadow-sm shadow-accent-rose/10 animate-pulse">
+                        <svg class="w-4 h-4 mr-1.5 text-accent-rose" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                        BELUM VERIFIKASI
+                    </span>
+                {{end}}
+            </div>
+        </div>
+
+        <!-- Biodata Display Area -->
+        <div id="biodata-content" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 text-sm">
+            
+            <!-- Left Column: Personal Data -->
+            <div class="space-y-4">
+                <div class="p-4 rounded-xl bg-white/2 border border-white/5 shadow-inner">
+                    <span class="text-xs text-gray-500 font-semibold uppercase tracking-wider block">Nama Lengkap</span>
+                    <strong class="text-base text-white tracking-wide block mt-1">{{.Student.Name}}</strong>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-white/2 border border-white/5 shadow-inner">
+                        <span class="text-xs text-gray-500 font-semibold uppercase tracking-wider block">NISN</span>
+                        <strong class="text-sm font-mono text-gray-200 block mt-1">{{.Student.NISN}}</strong>
+                    </div>
+                    <div class="p-4 rounded-xl bg-white/2 border border-white/5 shadow-inner">
+                        <span class="text-xs text-gray-500 font-semibold uppercase tracking-wider block">NIS</span>
+                        <strong class="text-sm font-mono text-gray-200 block mt-1">{{.Student.NIS}}</strong>
+                    </div>
+                </div>
+                
+                <div class="p-4 rounded-xl bg-white/2 border border-white/5 shadow-inner">
+                    <span class="text-xs text-gray-500 font-semibold uppercase tracking-wider block">Tempat &amp; Tanggal Lahir</span>
+                    <strong class="text-sm text-gray-200 block mt-1">{{.Student.BirthPlace}}, {{.FormattedBirthDate}}</strong>
+                </div>
+            </div>
+
+            <!-- Right Column: TKA Scores -->
+            <div class="space-y-4">
+                <!-- Nilai TKA -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-white/2 border border-white/5 shadow-inner">
+                        <span class="text-xs text-gray-500 font-semibold uppercase tracking-wider block">Nilai Literasi</span>
+                        <strong class="text-lg font-mono block mt-1 {{if .Student.ScoreLiterasi}}text-accent-cyan{{else}}text-gray-600{{end}}">{{formatScore .Student.ScoreLiterasi}}</strong>
+                    </div>
+                    <div class="p-4 rounded-xl bg-white/2 border border-white/5 shadow-inner">
+                        <span class="text-xs text-gray-500 font-semibold uppercase tracking-wider block">Nilai Numerasi</span>
+                        <strong class="text-lg font-mono block mt-1 {{if .Student.ScoreNumerasi}}text-accent-cyan{{else}}text-gray-600{{end}}">{{formatScore .Student.ScoreNumerasi}}</strong>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="action-container" class="border-t border-white/5 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+            
+            <div class="text-xs text-gray-500 max-w-md font-medium text-center sm:text-left leading-relaxed">
+                *Apabila terdapat kesalahan pada data di atas, silakan hubungi operator tata usaha sekolah untuk perbaikan data.
+            </div>
+            
+            {{if not .Student.IsVerified}}
+                <button type="button" @click="openModal()"
+                        class="btn-neon-purple py-3 px-8 text-sm flex-shrink-0 w-full sm:w-auto text-center flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Data Sudah Verifikasi</span>
+                </button>
+            {{else}}
+                <button disabled class="btn-glass opacity-60 cursor-not-allowed py-3 px-8 text-sm flex-shrink-0 w-full sm:w-auto text-center flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5 text-accent-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Selesai Diverifikasi</span>
+                </button>
+            {{end}}
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         MODAL KONFIRMASI — 3 STATE: Confirm → Loading → Success (auto-close 1.5s)
+         ===================================================== -->
+    <div x-show="showModal"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+         style="display: none;">
+        
+        <div class="max-w-md w-full glass-panel bg-darkbg/95 p-6 sm:p-8 modal-scale-up transition-all duration-300"
+             :class="isVerifySuccess ? 'border border-accent-emerald/30' : 'border border-accent-purple/30'"
+             @click.away="if (!isVerifying && !isVerifySuccess) showModal = false">
+
+            <!-- ── STATE 1: KONFIRMASI ── -->
+            <div x-show="!isVerifying && !isVerifySuccess"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-end="opacity-0">
+
+                <!-- Icon -->
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-accent-purple/10 border border-accent-purple/30 text-accent-purple mb-6 animate-bounce shadow-lg shadow-accent-purple/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+
+                <h3 class="text-xl font-bold text-white text-center tracking-wide">
+                    Konfirmasi Validasi Data
+                </h3>
+                <p class="mt-4 text-sm text-gray-400 text-center leading-relaxed font-light">
+                    Apakah data Anda benar-benar sudah di <strong class="text-purple-300 font-semibold">Verifikasi dan Validasi dengan teliti?</strong>
+                    Tindakan ini akan mengunci biodata dan mengirim status verifikasi ke administrator.
+                </p>
+
+                <div class="mt-8 flex flex-col sm:flex-row items-center gap-3">
+                    <button type="button"
+                            @click="showModal = false"
+                            class="btn-glass w-full py-3 text-sm text-center">
+                        Batal, Cek Ulang
+                    </button>
+                    <button type="button"
+                            hx-post="/student/verify"
+                            hx-target="#status-badge"
+                            hx-swap="innerHTML"
+                            @htmx:before-request="isVerifying = true"
+                            @htmx:after-request="onVerifySuccess()"
+                            class="btn-neon-purple w-full py-3 text-sm text-center font-bold">
+                        Ya, Sudah Benar!
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── STATE 2: LOADING ── -->
+            <div x-show="isVerifying && !isVerifySuccess"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 class="flex flex-col items-center justify-center py-8">
+                <div class="relative h-16 w-16 mb-5">
+                    <svg class="animate-spin h-16 w-16 text-accent-purple" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                        <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="h-4 w-4 rounded-full bg-accent-purple/70 animate-pulse"></div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-300 font-semibold tracking-widest uppercase animate-pulse">Memproses Verifikasi...</p>
+                <p class="text-xs text-gray-500 mt-2 font-light">Harap tunggu sebentar</p>
+            </div>
+
+            <!-- ── STATE 3: SUKSES (auto-close dalam 1.5 detik) ── -->
+            <div x-show="isVerifySuccess"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 scale-90"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 class="flex flex-col items-center justify-center py-8">
+                <!-- Animated checkmark -->
+                <div class="h-20 w-20 rounded-full bg-accent-emerald/10 border border-accent-emerald/30 flex items-center justify-center text-accent-emerald mb-5 shadow-lg shadow-accent-emerald/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-extrabold text-accent-emerald tracking-wide text-center">Berhasil Diverifikasi!</h3>
+                <p class="mt-2 text-sm text-gray-400 text-center font-light leading-relaxed">
+                    Data Anda telah berhasil terkirim ke administrator.
+                </p>
+                <p class="text-xs text-gray-500 mt-1">Jendela ini akan tertutup secara otomatis...</p>
+
+                <!-- Progress bar: shrinks over 1.5s as auto-close countdown -->
+                <div class="mt-5 w-full bg-white/5 rounded-full h-1 overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-accent-emerald to-accent-cyan rounded-full"
+                         style="animation: shrink-bar 1.5s linear forwards;"></div>
+                </div>
+            </div>
+
+        </div>
+        
+    </div>
+
+    <!-- =====================================================
+         MODAL GANTI PASSWORD (FIRST LOGIN)
+         ===================================================== -->
+    <div x-show="showForcePassModal"
+         class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl"
+         style="display: none;">
+        
+        <div class="max-w-md w-full glass-panel bg-darkbg p-6 sm:p-8 border border-accent-cyan/30 shadow-2xl shadow-accent-cyan/10 text-center">
+            
+            <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan mb-6 shadow-lg shadow-accent-cyan/10">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+
+            <h3 class="text-xl font-bold text-white tracking-wide">
+                Ganti Password Default
+            </h3>
+            <p class="mt-3 text-sm text-gray-400 leading-relaxed font-light mb-6">
+                Demi keamanan akun Anda, silakan ubah password bawaan dari sekolah dengan password baru yang mudah Anda ingat.
+            </p>
+
+            <form hx-post="/student/change-password" hx-swap="none" class="space-y-4 text-left">
+                <div>
+                    <label for="new_password" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Password Baru</label>
+                    <input type="password" id="new_password" name="new_password" required minlength="6"
+                           class="frosted-input w-full px-4 py-3 text-sm focus:ring-2 focus:ring-accent-cyan font-mono text-center tracking-widest" 
+                           placeholder="Minimal 6 karakter">
+                </div>
+                <button type="submit" class="w-full btn-neon-cyan py-3 text-sm text-center font-bold mt-2">
+                    Simpan Password Baru
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<style>
+@keyframes shrink-bar {
+    from { width: 100%; }
+    to   { width: 0%; }
+}
+</style>
+
+{{end}}

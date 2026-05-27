@@ -1,0 +1,179 @@
+{{define "base"}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{block "title" .}}Website Pengumuman Kelulusan & Verifikasi{{end}}</title>
+    
+    <!-- Meta SEO -->
+    <meta name="description" content="Website Resmi Validasi, Verifikasi TKA, dan Pengumuman Kelulusan Siswa. Cepat, Transparan, dan Akurat.">
+    <meta name="author" content="Administrator">
+    
+    <!-- Tailwind CSS v3 Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#070814',
+                        glass: 'rgba(255, 255, 255, 0.03)',
+                        borderlight: 'rgba(255, 255, 255, 0.08)',
+                        accent: {
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            rose: '#f43f5e'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Premium Stylesheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+    
+    <!-- HTMX v2.0.0 CDN -->
+    <script src="https://unpkg.com/htmx.org@2.0.0"></script>
+    
+    <!-- Alpine.js v3.x.x CDN -->
+    <script defer src="https://unpkg.com/alpinejs@3.14.0/dist/cdn.min.js"></script>
+    
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body class="bg-darkbg text-gray-100 min-h-screen flex flex-col antialiased">
+    
+    <!-- Ambient Glow Blobs -->
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="border-b border-white/5 bg-black/20 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-3">
+                    <a href="/" class="flex items-center space-x-2.5 hover:opacity-90 transition">
+                        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-accent-purple to-accent-cyan flex items-center justify-center text-white font-extrabold shadow-lg shadow-accent-purple/20">
+                            TK
+                        </div>
+                        <span class="text-xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-400">
+                            GRADA <span class="text-accent-cyan">TKA</span>
+                        </span>
+                    </a>
+                </div>
+                
+                <!-- Center: Clock Status (Interactive) -->
+                <div class="hidden md:flex items-center space-x-2 text-xs font-semibold text-gray-400 bg-white/5 py-1.5 px-3 rounded-full border border-white/5" x-data="{ time: '' }" x-init="time = new Date().toLocaleTimeString('id-ID'); setInterval(() => time = new Date().toLocaleTimeString('id-ID'), 1000)">
+                    <span class="h-2 w-2 rounded-full bg-accent-cyan animate-ping"></span>
+                    <span>Waktu Sistem:</span>
+                    <span class="text-gray-200 font-mono" x-text="time"></span>
+                </div>
+
+                <!-- Right: Nav Items -->
+                <div class="flex items-center space-x-4">
+                    {{if .IsAdminLogged}}
+                        <a href="/admin/dashboard" class="px-4 py-2 text-sm font-semibold rounded-xl bg-accent-purple/10 hover:bg-accent-purple/20 border border-accent-purple/30 text-purple-200 transition duration-200 shadow-md">
+                            Dashboard Admin
+                        </a>
+                        <a href="/admin/logout" class="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition duration-150">
+                            Keluar
+                        </a>
+                    {{else if .IsStudentLogged}}
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs text-gray-400">Siswa: <strong class="text-gray-200">{{.StudentName}}</strong></span>
+                            <a href="/student/logout" class="px-3 py-1.5 text-xs font-medium bg-white/5 border border-white/10 hover:border-accent-rose/30 text-gray-300 hover:text-accent-rose rounded-lg transition duration-150">
+                                Keluar
+                            </a>
+                        </div>
+                    {{else}}
+                        <a href="/admin/login" class="px-4 py-2 text-sm font-semibold rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 hover:text-white transition duration-200 shadow-sm flex items-center space-x-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                            </svg>
+                            <span>Admin Portal</span>
+                        </a>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col">
+        {{template "content" .}}
+    </main>
+
+    <!-- Toast Notifications (Client-Side Rendering Container) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-3 max-w-sm w-full"></div>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 bg-black/40 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center sm:px-6 lg:px-8">
+            <p class="text-xs text-gray-500">
+                &copy; 2026 Website Validasi TKA & Kelulusan. All rights reserved.
+            </p>
+            <p class="text-[10px] text-gray-600 mt-1">
+                Didukung oleh Golang + HTMX + MySQL
+            </p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Javascript API -->
+    <script>
+        // Listen to native events (sent from server via HX-Trigger Header or custom script)
+        document.body.addEventListener('showToast', function(evt) {
+            const data = evt.detail;
+            createToast(data.message, data.type || 'success');
+        });
+
+        function createToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const isSuccess = type === 'success';
+            const toastClass = isSuccess 
+                ? 'toast-success border-accent-emerald/30 text-emerald-300' 
+                : 'toast-error border-accent-rose/30 text-rose-300';
+            
+            const icon = isSuccess 
+                ? `<svg class="w-5 h-5 text-accent-emerald mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+                : `<svg class="w-5 h-5 text-accent-rose mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+
+            toast.className = `flex items-center p-4 rounded-xl border backdrop-blur-md shadow-2xl transition-all duration-300 transform translate-x-full ${toastClass}`;
+            toast.innerHTML = `
+                ${icon}
+                <div class="text-sm font-semibold">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 10);
+
+            // Animate Out & Destroy
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                toast.classList.add('opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // Helper trigger to handle standard HTMX response alerts
+        document.addEventListener('htmx:responseError', function(evt) {
+            createToast('Kesalahan koneksi ke server', 'error');
+        });
+    </script>
+</body>
+</html>
+{{end}}
