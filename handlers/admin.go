@@ -602,3 +602,145 @@ func AdminStudentsUpload(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 func githubCaptchaVerify(id, value string) bool {
 	return captcha.VerifyString(id, value)
 }
+
+// AdminCertificateUploadIndividual handles uploading a single PDF or setting a Drive link for a student
+func AdminCertificateUploadIndividual(w http.ResponseWriter, r *http.Request, db *sql.DB, templates *models.Templates) {
+	admin, _, err := GetLoggedAdminUser(r, db)
+	if err != nil || admin == nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+
+	_ = r.ParseMultipartForm(5 << 20) // 5 MB limit
+	studentID, _ := strconv.Atoi(r.FormValue("student_id"))
+	uploadType := r.FormValue("upload_type") // "pdf" or "link"
+
+	if uploadType == "link" {
+		link := r.FormValue("certificate_link")
+		err = models.UpdateCertificateLink(db, studentID, link)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("HX-Trigger", `{"showToast": {"message": "Link sertifikat berhasil diperbarui!", "type": "success"}, "close-modals": true}`)
+	} else if uploadType == "pdf" {
+		file, header, err := r.FormFile("certificate_file")
+		if err != nil {
+			w.Header().Set("HX-Trigger", `{"showToast": {"message": "Gagal membaca file PDF", "type": "error"}}`)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		defer file.Close()
+
+		if !strings.HasSuffix(strings.ToLower(header.Filename), ".pdf") {
+			w.Header().Set("HX-Trigger", `{"showToast": {"message": "Format file harus PDF!", "type": "error"}}`)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+
+		uploadDir := "./static/uploads/certificates"
+		_ = os.MkdirAll(uploadDir, 0755)
+
+		// Get student info to use NISN as filename (optional but good practice)
+		// Or just use the student ID. Let's get the student first.
+		fp := models.FilterParams{Search: "", IsVerified: "all", IsGraduated: "all"}
+		var nisn = fmt.Sprintf("student_%d", studentID)
+		allStudents, _ := models.GetAllStudents(db, fp)
+		for _, s := range allStudents {
+			if s.ID == studentID {
+				nisn = s.NISN
+				break
+			}
+		}
+
+		filename := nisn + ".pdf"
+		outPath := filepath.Join(uploadDir, filename)
+		outFile, err := os.Create(outPath)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		defer outFile.Close()
+		_, _ = io.Copy(outFile, file)
+
+		certLink := "/static/uploads/certificates/" + filename
+		_ = models.UpdateCertificateLink(db, studentID, certLink)
+
+		w.Header().Set("HX-Trigger", `{"showToast": {"message": "Sertifikat PDF berhasil diunggah!", "type": "success"}, "close-modals": true}`)
+	}
+
+	// Return updated graduation table component
+	students, _ := models.GetAllStudents(db, models.FilterParams{IsVerified: "all", IsGraduated: "all"})
+	templates.RenderPartial(w, "components/grad_table.html", map[string]interface{}{
+		"Students": students,
+	})
+}
+
+// AdminCertificateUploadBulk handles bulk PDF uploads, matching by filename (NISN.pdf)
+func AdminCertificateUploadBulk(w http.ResponseWriter, r *http.Request, db *sql.DB, templates *models.Templates) {
+	admin, _, err := GetLoggedAdminUser(r, db)
+	if err != nil || admin == nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+
+	err = r.ParseMultipartForm(50 << 20) // 50 MB limit for bulk
+	if err != nil {
+		w.Header().Set("HX-Trigger", `{"showToast": {"message": "Ukuran file terlalu besar", "type": "error"}}`)
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	files := r.MultipartForm.File["certificate_files"]
+	if len(files) == 0 {
+		w.Header().Set("HX-Trigger", `{"showToast": {"message": "Tidak ada file PDF yang diunggah", "type": "error"}}`)
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	uploadDir := "./static/uploads/certificates"
+	_ = os.MkdirAll(uploadDir, 0755)
+
+	successCount := 0
+	for _, fileHeader := range files {
+		if !strings.HasSuffix(strings.ToLower(fileHeader.Filename), ".pdf") {
+			continue
+		}
+
+		file, err := fileHeader.Open()
+		if err != nil {
+			continue
+		}
+
+		outPath := filepath.Join(uploadDir, fileHeader.Filename)
+		outFile, err := os.Create(outPath)
+		if err != nil {
+			file.Close()
+			continue
+		}
+
+		_, _ = io.Copy(outFile, file)
+		outFile.Close()
+		file.Close()
+
+		// Extract NISN from filename (remove .pdf)
+		nisn := strings.TrimSuffix(fileHeader.Filename, ".pdf")
+		nisn = strings.TrimSuffix(nisn, ".PDF")
+		certLink := "/static/uploads/certificates/" + fileHeader.Filename
+
+		// Update DB
+		err = models.UpdateCertificateLinkByNISN(db, nisn, certLink)
+		if err == nil {
+			successCount++
+		}
+	}
+
+	msg := fmt.Sprintf("Berhasil mengunggah %d sertifikat secara massal!", successCount)
+	w.Header().Set("HX-Trigger", `{"showToast": {"message": "`+msg+`", "type": "success"}, "close-modals": true}`)
+
+	// Return updated graduation table component
+	students, _ := models.GetAllStudents(db, models.FilterParams{IsVerified: "all", IsGraduated: "all"})
+	templates.RenderPartial(w, "components/grad_table.html", map[string]interface{}{
+		"Students": students,
+	})
+}

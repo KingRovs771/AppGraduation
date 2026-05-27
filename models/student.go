@@ -265,3 +265,17 @@ func GetStats(db *sql.DB) (*Stats, error) {
 
 	return &stats, nil
 }
+
+// UpdateCertificateLink updates the certificate link for a specific student ID
+func UpdateCertificateLink(db *sql.DB, studentID int, link string) error {
+	query := `UPDATE students SET certificate_link = ? WHERE id = ?`
+	_, err := db.Exec(query, link, studentID)
+	return err
+}
+
+// UpdateCertificateLinkByNISN updates the certificate link based on NISN (for bulk upload matching)
+func UpdateCertificateLinkByNISN(db *sql.DB, nisn string, link string) error {
+	query := `UPDATE students SET certificate_link = ? WHERE nisn = ?`
+	_, err := db.Exec(query, link, nisn)
+	return err
+}

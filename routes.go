@@ -100,6 +100,12 @@ func SetupRouter(db *sql.DB, templates *models.Templates) *chi.Mux {
 		adminMux.Post("/students/upload", func(w http.ResponseWriter, r *http.Request) {
 			handlers.AdminStudentsUpload(w, r, db)
 		})
+		adminMux.Post("/students/certificate/upload", func(w http.ResponseWriter, r *http.Request) {
+			handlers.AdminCertificateUploadIndividual(w, r, db, templates)
+		})
+		adminMux.Post("/students/certificate/upload-bulk", func(w http.ResponseWriter, r *http.Request) {
+			handlers.AdminCertificateUploadBulk(w, r, db, templates)
+		})
 	})
 
 	// STUDENT LOGIN & AUTH
